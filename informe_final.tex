@@ -1,0 +1,182 @@
+\documentclass[12pt,a4paper]{article}
+
+% ========================
+% PAQUETES
+% ========================
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{float}
+
+\geometry{margin=2.5cm}
+\onehalfspacing
+
+\begin{document}
+
+% ========================
+% PORTADA
+% ========================
+\begin{titlepage}
+    \centering
+    
+    {\Large \textbf{Universidad Politécnica de Chiapas}\par}
+    \vspace{1cm}
+    
+    {\large \textbf{Carrera: SOFTWARE}\par}
+    \vspace{2cm}
+    
+    {\Huge \textbf{Informe Final}\par}
+    \vspace{0.5cm}
+    
+    {\LARGE \textbf{Desarrollo de Aplicación Interactiva con Flutter}\par}
+    \vspace{0.5cm}
+    
+    {\Large \textbf{App Adivinador de Números}\par}
+    \vspace{3cm}
+    
+    {\large \textbf{Alumnos:}\par}
+    \vspace{0.3cm}
+    {\large Héctor Emilio Somer Velázquez\par}
+    \vspace{2cm}
+    
+    {\large \textbf{Profesor: Ali López Zúnun}\par}
+    \vspace{2cm}
+    
+    {\large Chiapas, México\par}
+    {\large 2026\par}
+    
+    \vfill
+\end{titlepage}
+
+% ========================
+% DEFINICIÓN DEL PROYECTO
+% ========================
+\section{Definición del Proyecto}
+
+Este proyecto consiste en el desarrollo de una aplicación móvil interactiva desarrollada en Flutter, la cual implementa un juego clásico de "Adivina el Número". El objetivo es que el usuario piense un número entre el 1 y el 100, y la aplicación, a través de una serie de preguntas estructuradas y utilizando el algoritmo de búsqueda binaria, intente adivinar el número pensado en un máximo de 7 intentos. 
+
+El proyecto fue desarrollado utilizando el patrón arquitectónico de gestión de estado basado en \texttt{Provider}, garantizando una UI reactiva que se actualiza instantáneamente en función de las respuestas del usuario y del estado interno del juego.
+
+% ========================
+% PROBLEMÁTICA
+% ========================
+\section{Problemática}
+
+Para poder implementar una lógica interactiva eficiente, la aplicación requiere llevar un registro preciso del estado del juego en todo momento. Se identificó la necesidad de implementar un algoritmo eficiente (Búsqueda Binaria) para asegurar que cualquier número en el rango de 1 a 100 pueda ser adivinado en un máximo de 7 intentos matemáticamente.
+
+La aplicación necesitaba una forma de reaccionar rápidamente a los estímulos del usuario (botones de "Más alto", "Más bajo", o "¡Correcto!"), y mantener sincronizados múltiples componentes visuales sin perder el hilo del rango mínimo y máximo actual. Por esta razón, se empleó un modelo centralizado a través de Provider para administrar la lógica y abstraerla de la capa de presentación.
+
+\section{Descripción del Producto}
+
+La aplicación desarrollada cuenta con las siguientes características clave:
+
+\begin{itemize}
+\item Flujo de juego con tres estados principales: no adivinando (pantalla de inicio o juego perdido), adivinando (en curso), y adivinado (victoria de la app).
+\item Cálculo automático del siguiente intento mediante la media del rango actual (Búsqueda Binaria).
+\item Límite estricto de 7 intentos, en donde si la aplicación no logra su cometido (por engaño del usuario o error), mostrará una pantalla de fallo.
+\item Interfaz gráfica intuitiva con botones grandes, iconos expresivos e información clara sobre el número de intento actual.
+\item Reinicio rápido de la partida sin necesidad de reiniciar la app entera.
+\end{itemize}
+
+% ========================
+% LÓGICA DE ESTADO (Reemplazo del Cliente HTTP)
+% ========================
+\section{Gestión de Estado: Implementación de Provider}
+
+Para la correcta ejecución del algoritmo y la actualización de la UI, se desarrolló un Provider (\texttt{GameProvider}) que expone propiedades y métodos utilizados por la vista.
+
+\subsection{Estructura del Estado}
+El Provider mantiene un control absoluto de las variables \texttt{\_min}, \texttt{\_max}, \texttt{\_attempts} y \texttt{\_gameState}. El intento actual es calculado de forma dinámica utilizando la operación \texttt{(\_min + \_max) \textasciitilde/ 2}.
+
+\subsection{Método de Ajuste hacia Arriba (Más Alto)}
+Cuando el usuario indica que el número es más alto, el Provider actualiza su límite inferior (\texttt{\_min}) para que sea igual al intento actual más uno, y posteriormente incrementa el contador de intentos, notificando a la UI del cambio.
+
+\subsection{Método de Ajuste hacia Abajo (Más Bajo)}
+De forma análoga, si el usuario indica que es más bajo, el límite superior (\texttt{\_max}) se ajusta al intento actual menos uno, acotando el rango superior y continuando con la búsqueda.
+
+\subsection{Control de Finalización}
+Si los intentos llegan a 7 sin que se haya acertado, o si el límite inferior supera al límite superior (\texttt{\_min > \_max}), el estado cambia automáticamente a \texttt{GameState.noAdivinado}. Si el usuario confirma que es correcto, cambia a \texttt{GameState.adivinado}.
+
+% ========================
+% REPOSITORIO
+% ========================
+\section{Repositorio del Proyecto}
+
+El código fuente de esta aplicación fue desarrollado localmente, estructurado bajo buenas prácticas de separación de código.
+
+\subsection{Prompts}
+
+1.-
+Yo: Estoy desarrollando un juego en Flutter donde la app tiene que adivinar un número del 1 al 100 usando búsqueda binaria. ¿Cómo puedo estructurar la gestión de estado usando Provider para que maneje el rango de números y cuente los intentos?
+
+IA: Puedes crear una clase \texttt{GameProvider} que extienda \texttt{ChangeNotifier}. Necesitas variables para \texttt{min}, \texttt{max}, \texttt{attempts} y un enumerador para el estado del juego (\texttt{noAdivinado}, \texttt{adivinando}, \texttt{adivinado}). Cada vez que el usuario presione "Más alto" o "Más bajo", actualizas el \texttt{min} o el \texttt{max}, incrementas el intento, y llamas a \texttt{notifyListeners()} para que la pantalla se reconstruya con el nuevo cálculo del número actual.
+
+2.-
+Yo: Quiero que si el usuario llega a 7 intentos y la aplicación no adivinó el número, muestre un mensaje de que no pudo adivinarlo. ¿Dónde pongo esa validación?
+
+IA: Esa lógica debe ir en tu \texttt{GameProvider} dentro del método que incrementa los intentos (por ejemplo, \texttt{\_incrementAttempt()}). Antes de llamar a \texttt{notifyListeners()}, verifica si \texttt{\_attempts >= 7} o si \texttt{\_min > \_max} (lo que indica que el usuario mintió en alguna respuesta). Si se cumple la condición, cambias el estado del juego a \texttt{GameState.noAdivinado} para que la vista cambie y muestre un ícono de error o cara triste.
+
+% ========================
+% DESARROLLO DEL PRODUCTO
+% ========================
+\section{Desarrollo del Producto}
+
+\subsection{Prototipado}
+
+Se diseñaron tres vistas principales separadas para representar de forma limpia los diferentes estados de la aplicación, evitando anidar condiciones complejas dentro de un solo árbol de widgets:
+
+\begin{itemize}
+\item \textbf{Pantalla Inicial (No Adivinado):} Vista que invita al usuario a pensar en un número y comenzar.
+\item \textbf{Pantalla de Juego (Adivinando):} Vista activa donde la app muestra su suposición actual y ofrece los controles para responder (Más alto, Más bajo, ¡Correcto!).
+\item \textbf{Pantalla de Éxito (Adivinado):} Muestra un mensaje de victoria, los intentos que tomó y permite jugar nuevamente.
+\end{itemize}
+
+\subsection{Construcción del Producto}
+
+La construcción se enfocó fuertemente en la separación de responsabilidades (Separation of Concerns). Todo el archivo principal simplemente consulta el estado del \texttt{GameProvider} y, basado en él, renderiza uno de los tres widgets que están aislados en su propia clase.
+
+Retos principales durante el desarrollo:
+
+\begin{itemize}
+\item \textbf{Implementación del Algoritmo:} Traducir el clásico algoritmo de búsqueda binaria a un flujo impulsado por eventos (las respuestas del usuario).
+\item \textbf{Validación del Límite de Intentos:} Asegurar que la aplicación nunca supere los 7 intentos matemáticamente posibles para un rango de 100 números, gestionando correctamente el fallo.
+\item \textbf{Limpieza de Interfaz:} Extraer la interfaz a componentes reutilizables como \texttt{GameButton} para mantener un diseño consistente en los botones de colores a lo largo de las vistas.
+\end{itemize}
+
+% ========================
+% HERRAMIENTAS
+% ========================
+\section{Herramientas Utilizadas}
+
+\begin{itemize}
+\item Flutter SDK y Dart
+\item Provider (Gestión de Estado Reactivo)
+\item Entorno de Desarrollo (VS Code / Antigravity IDE)
+\item Material Icons y Tipografía de Material Design
+\end{itemize}
+
+Además se aplicaron los siguientes patrones y conceptos:
+
+\begin{itemize}
+\item Búsqueda Binaria (Binary Search Algorithm)
+\item Componentización de Widgets
+\item Arquitectura basada en Estados
+\end{itemize}
+
+\section{Resultados}
+
+La aplicación lograda cumple con su cometido de manera impecable. El usuario puede pensar en cualquier número entre 1 y 100, y si responde con la verdad, la aplicación inevitablemente llegará a la respuesta correcta utilizando la menor cantidad de pasos posibles. 
+
+El estado se gestiona de forma limpia; las transiciones entre la pantalla de adivinanza y la de victoria o derrota son instantáneas y lógicas. Al separar la lógica de negocio en \texttt{GameProvider}, los archivos de la interfaz de usuario se mantuvieron limpios, fáciles de leer y altamente mantenibles.
+
+\section{Conclusiones}
+
+El desarrollo de este proyecto fue un excelente ejercicio para combinar un algoritmo de ciencias de la computación (Búsqueda Binaria) con el desarrollo de interfaces modernas en Flutter. El uso de Provider demostró ser la herramienta ideal para este escenario, ya que permitía separar completamente los cálculos matemáticos de los botones y textos visualizados en pantalla. 
+
+Además, dividir cada uno de los estados en vistas separadas (\texttt{AdivinandoView}, \texttt{AdivinadoView}, \texttt{NoAdivinadoView}) mejoró la legibilidad del código. Este proyecto confirma que los problemas lógicos complejos, cuando se estructuran correctamente, pueden dar como resultado interfaces de usuario extremadamente sencillas e intuitivas.
+
+\end{document}
